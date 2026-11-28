@@ -20,7 +20,7 @@ un modèle versionné est promu côté registry, puis utilisé par un service
 d’inférence léger.
 """
 
-
+import uuid
 import json
 import time
 from pathlib import Path
@@ -262,6 +262,7 @@ def predict(req: PredictRequest) -> dict[str, Any]:
         - 400 si une erreur survient lors de la prédiction.
     """
     try:
+        request_id = getattr(req, "request_id", None) or str(uuid.uuid4())
         model_name, model = load_model_if_needed()
     except Exception as exc:
         raise HTTPException(status_code=500, detail=str(exc)) from exc
@@ -293,7 +294,7 @@ def predict(req: PredictRequest) -> dict[str, Any]:
 
 
     out: dict[str, Any] = {
-        "request_id": req.request_id,
+        "request_id": getattr(req, "request_id", None) or str(uuid.uuid4()),
         "model_version": model_name,
         "prediction": pred,
         "probability": round(proba, 6),
